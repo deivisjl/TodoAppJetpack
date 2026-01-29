@@ -29,7 +29,7 @@ androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 
-androidx-livedata = { group = "androidx.compose.runtime:runtime-livedata", name = "runtime-livedata", version.ref = "liveData"}
+androidx-livedata = { group = "androidx.compose.runtime", name = "runtime-livedata", version.ref = "liveData"}
 
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
