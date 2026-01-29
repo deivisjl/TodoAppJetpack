@@ -1,7 +1,8 @@
 package com.deivisjl.todoapp.addtasks.ui
 
 import androidx.lifecycle.ViewModel
+import jakarta.inject.Inject
 
-class TasksViewModel: ViewModel() {
+class TasksViewModel @Inject constructor(): ViewModel() {
 
 }
