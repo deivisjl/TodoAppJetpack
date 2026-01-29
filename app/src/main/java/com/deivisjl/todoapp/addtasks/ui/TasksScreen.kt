@@ -29,19 +29,23 @@ import androidx.compose.ui.window.Dialog
 
 @Composable
 fun TasksScreen(tasksViewModel: TasksViewModel) {
+
+    val showDialog:Boolean = false //by tasksViewModel.showDialog.observeAsState(false)
+
     Box(modifier = Modifier.fillMaxSize()) {
-        AddTasksDialog(true, onDismiss = {}, onTaskAdded = {})
+        AddTasksDialog(true, onDismiss = { tasksViewModel.onDialogClose() }, onTaskAdded = { tasksViewModel.onTaskCreate(it) })
         FabDialog(
             Modifier
                 .align(Alignment.BottomEnd)
-                .padding(16.dp)
+                .padding(16.dp),
+            tasksViewModel
         )
     }
 }
 
 @Composable
-fun FabDialog(modifier: Modifier) {
-    FloatingActionButton(onClick = {}, modifier) {
+fun FabDialog(modifier: Modifier, tasksViewModel: TasksViewModel) {
+    FloatingActionButton(onClick = { tasksViewModel.onShowDialogClick() }, modifier) {
         Icon(Icons.Filled.Add, contentDescription = null)
     }
 }
