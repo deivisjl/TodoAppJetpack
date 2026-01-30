@@ -27,8 +27,8 @@ class TasksViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TaskUiState.Loading)
     private val _showDialog = MutableLiveData<Boolean>()
 
-    private val _tasks = mutableStateListOf<TaskModel>()
-    val task:List<TaskModel> = _tasks
+    /*private val _tasks = mutableStateListOf<TaskModel>()
+    val task:List<TaskModel> = _tasks*/
     val showDialog: LiveData<Boolean> = _showDialog
 
     fun onDialogClose() {
@@ -37,7 +37,7 @@ class TasksViewModel @Inject constructor(
 
     fun onTaskCreate(task: String) {
         _showDialog.value = false
-        _tasks.add(TaskModel(task = task))
+        //_tasks.add(TaskModel(task = task))
 
         viewModelScope.launch {
             addTaskUseCase(TaskModel(task=task))
@@ -49,14 +49,14 @@ class TasksViewModel @Inject constructor(
     }
 
     fun onCheckBoxSelected(taskModel: TaskModel) {
-        val index = _tasks.indexOf(taskModel)
+        /*val index = _tasks.indexOf(taskModel)
         _tasks[index] = _tasks[index].let {
             it.copy(selected = !it.selected)
-        }
+        }*/
     }
 
     fun onItemRemove(taskModel: TaskModel) {
-        val task = _tasks.find { it.id == taskModel.id }
-        _tasks.remove(task)
+        /*val task = _tasks.find { it.id == taskModel.id }
+        _tasks.remove(task)*/
     }
 }

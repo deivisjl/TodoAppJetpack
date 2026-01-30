@@ -20,6 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.deivisjl.todoapp.addtasks.ui.model.TaskModel
 
 @Composable
@@ -44,28 +49,48 @@ fun TasksScreen(tasksViewModel: TasksViewModel) {
 
     val showDialog: Boolean by tasksViewModel.showDialog.observeAsState(false)
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        AddTasksDialog(
-            true,
-            onDismiss = { tasksViewModel.onDialogClose() },
-            onTaskAdded = { tasksViewModel.onTaskCreate(it) })
-        FabDialog(
-            Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp),
-            tasksViewModel
-        )
-        TaskList(tasksViewModel)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+
+    val uiState by produceState<TaskUiState> (
+        initialValue = TaskUiState.Loading,
+        key1 = lifecycle,
+        key2 = tasksViewModel
+    ){
+        lifecycle.repeatOnLifecycle(state = Lifecycle.State.STARTED){
+            tasksViewModel.uiState.collect{ value = it }
+        }
+    }
+
+    when(uiState){
+        is TaskUiState.Error -> {}
+        TaskUiState.Loading -> {
+            CircularProgressIndicator()
+        }
+        is TaskUiState.Success -> {
+            Box(modifier = Modifier.fillMaxSize()) {
+                AddTasksDialog(
+                    true,
+                    onDismiss = { tasksViewModel.onDialogClose() },
+                    onTaskAdded = { tasksViewModel.onTaskCreate(it) })
+                FabDialog(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(16.dp),
+                    tasksViewModel
+                )
+                TaskList((uiState as TaskUiState.Success).tasks, tasksViewModel)
+            }
+        }
     }
 }
 
 @Composable
-fun TaskList(tasksViewModel: TasksViewModel) {
+fun TaskList(tasks: List<TaskModel>, tasksViewModel: TasksViewModel) {
 
-    val myTasks: List<TaskModel> = tasksViewModel.task
+    //val myTasks: List<TaskModel> = tasksViewModel.task
 
     LazyColumn() {
-        items(myTasks, key = { it.id }){ task->
+        items(tasks, key = { it.id }){ task->
             ItemTask(task, tasksViewModel)
         }
     }
