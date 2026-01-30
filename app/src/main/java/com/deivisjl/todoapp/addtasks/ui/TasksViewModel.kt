@@ -7,8 +7,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.deivisjl.todoapp.addtasks.domain.AddTaskUseCase
 import com.deivisjl.todoapp.addtasks.domain.GetTasksUseCase
+import com.deivisjl.todoapp.addtasks.domain.UpdateTaskUseCase
 import com.deivisjl.todoapp.addtasks.ui.TaskUiState.Success
 import com.deivisjl.todoapp.addtasks.ui.model.TaskModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -17,8 +19,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@HiltViewModel
 class TasksViewModel @Inject constructor(
     private val addTaskUseCase: AddTaskUseCase,
+    private val updateTaskUseCase: UpdateTaskUseCase,
     getTasksUseCase: GetTasksUseCase
 ): ViewModel() {
 
@@ -53,6 +57,9 @@ class TasksViewModel @Inject constructor(
         _tasks[index] = _tasks[index].let {
             it.copy(selected = !it.selected)
         }*/
+        viewModelScope.launch {
+            updateTaskUseCase(taskModel.copy(selected = !taskModel.selected))
+        }
     }
 
     fun onItemRemove(taskModel: TaskModel) {
