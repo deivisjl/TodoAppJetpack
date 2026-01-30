@@ -69,7 +69,7 @@ fun TasksScreen(tasksViewModel: TasksViewModel) {
         is TaskUiState.Success -> {
             Box(modifier = Modifier.fillMaxSize()) {
                 AddTasksDialog(
-                    true,
+                    showDialog,
                     onDismiss = { tasksViewModel.onDialogClose() },
                     onTaskAdded = { tasksViewModel.onTaskCreate(it) })
                 FabDialog(
