@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.deivisjl.todoapp.addtasks.domain.AddTaskUseCase
+import com.deivisjl.todoapp.addtasks.domain.DeleteTaskUseCase
 import com.deivisjl.todoapp.addtasks.domain.GetTasksUseCase
 import com.deivisjl.todoapp.addtasks.domain.UpdateTaskUseCase
 import com.deivisjl.todoapp.addtasks.ui.TaskUiState.Success
@@ -23,6 +24,7 @@ import javax.inject.Inject
 class TasksViewModel @Inject constructor(
     private val addTaskUseCase: AddTaskUseCase,
     private val updateTaskUseCase: UpdateTaskUseCase,
+    private val deleteTaskUseCase: DeleteTaskUseCase,
     getTasksUseCase: GetTasksUseCase
 ): ViewModel() {
 
@@ -65,5 +67,8 @@ class TasksViewModel @Inject constructor(
     fun onItemRemove(taskModel: TaskModel) {
         /*val task = _tasks.find { it.id == taskModel.id }
         _tasks.remove(task)*/
+        viewModelScope.launch {
+            deleteTaskUseCase(taskModel)
+        }
     }
 }
